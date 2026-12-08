@@ -42,6 +42,9 @@ module FastJsonapi
 
     def serialize(record, included, serialization_params, output_hash)
       if include_relationship?(record, serialization_params)
+        # A relationship object must contain at least one of links, data or meta.
+        return if lazy_load_data && !included && meta.blank? && links.blank?
+
         empty_case = relationship_type == :has_many ? [] : nil
 
         output_hash[key] = {}
