@@ -59,6 +59,33 @@ RSpec.describe JSONAPI::Serializer do
         )
     end
 
+    context 'with lazy_load_data' do
+      let(:serialized) do
+        Lazy::MovieSerializer.new(movie, params).serializable_hash.as_json
+      end
+
+      it 'omits a relationship with nothing to render' do
+        expect(serialized['data']['relationships']).not_to have_key('owner')
+      end
+
+      it 'keeps the links of a relationship without data' do
+        expect(serialized['data']['relationships']['actors'])
+          .to eq('links' => { 'related' => movie.url(movie) })
+      end
+
+      context 'with include' do
+        let(:params) do
+          { include: [:owner] }
+        end
+
+        it do
+          expect(serialized['data'])
+            .to have_relationship('owner')
+            .with_data('id' => movie.owner.uid, 'type' => 'user')
+        end
+      end
+    end
+
     describe 'has relationship meta' do
       it do
         expect(serialized['data']['relationships']['actors'])

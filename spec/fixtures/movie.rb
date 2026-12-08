@@ -125,3 +125,15 @@ module Cached
     end
   end
 end
+
+module Lazy
+  class MovieSerializer < ::MovieSerializer
+    belongs_to :owner, serializer: UserSerializer, lazy_load_data: true
+
+    has_many(
+      :actors,
+      lazy_load_data: true,
+      links: { related: ->(obj) { obj.url(obj) } }
+    )
+  end
+end
